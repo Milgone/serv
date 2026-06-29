@@ -1,0 +1,283 @@
+{
+  "info": {
+    "name": "Workshop Booking System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "base_url", "value": "http://localhost:8000"},
+    {"key": "user_token", "value": ""},
+    {"key": "admin_token", "value": ""},
+    {"key": "workshop_id", "value": "1"},
+    {"key": "booking_id", "value": "1"}
+  ],
+  "item": [
+    {
+      "name": "Login admin",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "url": "{{base_url}}/api/auth/login/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\":\"admin\",\"password\":\"StrongPass123\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('admin logged in', function () { pm.expect(pm.response.code).to.eql(200); });",
+              "pm.collectionVariables.set('admin_token', pm.response.json().token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Register user",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "url": "{{base_url}}/api/auth/register/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\":\"student\",\"email\":\"student@example.com\",\"password\":\"StrongPass123\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('user created', function () { pm.expect([201, 400]).to.include(pm.response.code); });",
+              "if (pm.response.code === 201) { pm.collectionVariables.set('user_token', pm.response.json().token); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login user",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "url": "{{base_url}}/api/auth/login/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\":\"student\",\"password\":\"StrongPass123\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('user logged in', function () { pm.expect(pm.response.code).to.eql(200); });",
+              "pm.collectionVariables.set('user_token', pm.response.json().token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "List workshops",
+      "request": {"method": "GET", "url": "{{base_url}}/api/workshops/"},
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('public list is available', function () { pm.expect(pm.response.code).to.eql(200); });"],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create workshop as admin",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "Authorization", "value": "Token {{admin_token}}"}
+        ],
+        "url": "{{base_url}}/api/workshops/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Django REST Framework\",\"description\":\"Практический мастер-класс\",\"starts_at\":\"2026-08-22T12:00:00+05:00\",\"duration_minutes\":120,\"capacity\":20,\"price\":\"1500.00\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('workshop created', function () { pm.expect(pm.response.code).to.eql(201); });",
+              "pm.collectionVariables.set('workshop_id', pm.response.json().id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get workshop detail",
+      "request": {"method": "GET", "url": "{{base_url}}/api/workshops/{{workshop_id}}/"},
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('workshop detail is available', function () { pm.expect(pm.response.code).to.eql(200); });"],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update workshop as admin",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "Authorization", "value": "Token {{admin_token}}"}
+        ],
+        "url": "{{base_url}}/api/workshops/{{workshop_id}}/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"capacity\":25,\"price\":\"1700.00\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('workshop updated', function () { pm.expect(pm.response.code).to.eql(200); });"],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create booking",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "Authorization", "value": "Token {{user_token}}"}
+        ],
+        "url": "{{base_url}}/api/bookings/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"workshop\":{{workshop_id}},\"seats\":1}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('booking created', function () { pm.expect(pm.response.code).to.eql(201); });",
+              "pm.collectionVariables.set('booking_id', pm.response.json().id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Duplicate booking is rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "Authorization", "value": "Token {{user_token}}"}
+        ],
+        "url": "{{base_url}}/api/bookings/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"workshop\":{{workshop_id}},\"seats\":1}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('duplicate rejected', function () { pm.expect(pm.response.code).to.eql(400); });"],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "List my bookings",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Authorization", "value": "Token {{user_token}}"}],
+        "url": "{{base_url}}/api/bookings/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('own bookings are available', function () { pm.expect(pm.response.code).to.eql(200); });"],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get my booking detail",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Authorization", "value": "Token {{user_token}}"}],
+        "url": "{{base_url}}/api/bookings/{{booking_id}}/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('booking detail is available', function () { pm.expect(pm.response.code).to.eql(200); });"],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cancel booking",
+      "request": {
+        "method": "DELETE",
+        "header": [{"key": "Authorization", "value": "Token {{user_token}}"}],
+        "url": "{{base_url}}/api/bookings/{{booking_id}}/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('booking deleted', function () { pm.expect(pm.response.code).to.eql(204); });"],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete workshop as admin",
+      "request": {
+        "method": "DELETE",
+        "header": [{"key": "Authorization", "value": "Token {{admin_token}}"}],
+        "url": "{{base_url}}/api/workshops/{{workshop_id}}/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('workshop deleted', function () { pm.expect(pm.response.code).to.eql(204); });"],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    }
+  ]
+}

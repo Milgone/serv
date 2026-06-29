@@ -1,0 +1,13 @@
+services:
+  api:
+    build: .
+    environment:
+      PORT: 3000
+      DB_PATH: /app/data/db.sqlite
+    ports:
+      - "3000:3000"
+    volumes:
+      - nest_data:/app/data
+
+volumes:
+  nest_data:
